@@ -13,6 +13,7 @@ import android.app.job.JobService
 import android.app.usage.NetworkStatsManager
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -163,19 +164,19 @@ internal object UsageMonitor {
 
         for ((network, ids) in installed) {
             val views = RemoteViews(context.packageName, network.layout)
-            val wifiLabel = if (ar) "الواي فاي" else "Wi-Fi"
-            val mobileLabel = if (ar) "داتا الموبايل" else "Mobile data"
+            val wifiLabel = if (ar) "\u0627\u0644\u0648\u0627\u064a \u0641\u0627\u064a" else "Wi-Fi"
+            val mobileLabel = if (ar) "\u062f\u0627\u062a\u0627 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644" else "Mobile data"
             when (network) {
                 WidgetNetwork.both -> {
-                    views.setTextViewText(R.id.widget_wifi_usage, wifi?.let(::format) ?: "—")
-                    views.setTextViewText(R.id.widget_mobile_usage, today?.let(::format) ?: "—")
+                    views.setTextViewText(R.id.widget_wifi_usage, wifi?.let(::format) ?: "\u2014")
+                    views.setTextViewText(R.id.widget_mobile_usage, today?.let(::format) ?: "\u2014")
                     views.setTextViewText(R.id.widget_wifi_title, wifiLabel)
                     views.setTextViewText(R.id.widget_mobile_title, mobileLabel)
                 }
                 WidgetNetwork.mobile, WidgetNetwork.wifi -> {
                     val isWifi = network == WidgetNetwork.wifi
                     val bytes = if (isWifi) wifi else today
-                    views.setTextViewText(R.id.widget_today, bytes?.let(::format) ?: "—")
+                    views.setTextViewText(R.id.widget_today, bytes?.let(::format) ?: "\u2014")
                     views.setTextViewText(R.id.widget_title, if (isWifi) wifiLabel else mobileLabel)
                 }
             }
@@ -211,7 +212,7 @@ internal object UsageMonitor {
                 // One notification per scheduled check, including all thresholds crossed
                 // since the last successful check.
                 val message = if (ar)
-                    "استهلكت ${crossed.joinToString("٪، ")}٪ من باقة الموبايل."
+                    "\u0627\u0633\u062a\u0647\u0644\u0643\u062a ${crossed.joinToString("\u066a\u060c ")}\u066a \u0645\u0646 \u0628\u0627\u0642\u0629 \u0627\u0644\u0645\u0648\u0628\u0627\u064a\u0644."
                     else "You reached ${crossed.joinToString("%, ")}% of your mobile data plan."
                 send(context, 4311, message, ar)
                 notified.addAll(crossed.map(Int::toString))
@@ -226,7 +227,7 @@ internal object UsageMonitor {
             val prior = (day.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, -7) }
             val baseline = mobileTotal(context, prior.timeInMillis, day.timeInMillis)?.div(7)
             if (baseline != null && today >= 100_000_000 && today > baseline * 2) {
-                val message = if (ar) "استهلاك الداتا اليوم ${format(today)}، أعلى من المعتاد."
+                val message = if (ar) "\u0627\u0633\u062a\u0647\u0644\u0627\u0643 \u0627\u0644\u062f\u0627\u062a\u0627 \u0627\u0644\u064a\u0648\u0645 ${format(today)}\u060c \u0623\u0639\u0644\u0649 \u0645\u0646 \u0627\u0644\u0645\u0639\u062a\u0627\u062f."
                     else "Today's mobile data use is above your usual level (${format(today)})."
                 send(context, 4312, message, ar)
                 prefs.edit().putLong("spikeDay", day.timeInMillis).apply()
@@ -248,7 +249,7 @@ internal object UsageMonitor {
 
     private fun send(context: Context, id: Int, message: String, ar: Boolean) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
-        val label = if (ar) "تنبيهات استهلاك الداتا" else "Data usage alerts"
+        val label = if (ar) "\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0627\u0633\u062a\u0647\u0644\u0627\u0643 \u0627\u0644\u062f\u0627\u062a\u0627" else "Data usage alerts"
         val builder = if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(channelId, label, NotificationManager.IMPORTANCE_DEFAULT))
             Notification.Builder(context, channelId)
@@ -275,6 +276,14 @@ open class UsageWidget : AppWidgetProvider() {
         }
     }
 
+    override fun onEnabled(context: Context) {
+        UsageMonitor.schedule(context)
+        // Immediate refresh so the widget shows current data without needing to open the app
+        UsageMonitor.worker.execute {
+            try { UsageMonitor.refresh(context) } catch (_: Exception) {}
+        }
+    }
+
     override fun onDisabled(context: Context) = UsageMonitor.schedule(context)
 }
 
@@ -297,4 +306,12 @@ class UsageMonitorJob : JobService() {
     }
 
     override fun onStopJob(params: JobParameters) = false
+}
+
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (Intent.ACTION_BOOT_COMPLETED == intent.action) {
+            UsageMonitor.schedule(context)
+        }
+    }
 }
