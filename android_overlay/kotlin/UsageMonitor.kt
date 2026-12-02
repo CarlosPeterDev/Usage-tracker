@@ -1,6 +1,7 @@
 package com.carlos.data_usage_tracker
 
 import android.Manifest
+import android.app.AlarmManager
 import android.app.AppOpsManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -44,7 +45,10 @@ internal enum class WidgetNetwork(
 @Suppress("DEPRECATION")
 internal object UsageMonitor {
     const val networkExtra = "widget_network"
+    const val refreshAction = "com.carlos.data_usage_tracker.REFRESH_WIDGETS"
     private const val jobId = 4307
+    private const val alarmRequest = 4308
+    private const val refreshInterval = 15 * 60 * 1000L
     private const val channelId = "usage_alerts"
     val worker = Executors.newSingleThreadExecutor()
 
@@ -111,18 +115,45 @@ internal object UsageMonitor {
     private fun config(context: Context) =
         JSONObject(preferences(context).getString("monitorSettings", null) ?: "{}")
 
+    private fun refreshAlarm(context: Context, flags: Int) = PendingIntent.getBroadcast(
+        context, alarmRequest,
+        Intent(context, BootReceiver::class.java).setAction(refreshAction),
+        flags or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    // Second background trigger next to the JobScheduler job, so the widget keeps updating
+    // even when Android defers one of them. Non-waking: it fires when the device is awake.
+    private fun scheduleAlarm(context: Context, enabled: Boolean) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        val existing = refreshAlarm(context, PendingIntent.FLAG_NO_CREATE)
+        if (!enabled) {
+            if (existing != null) {
+                alarms.cancel(existing)
+                existing.cancel()
+            }
+            return
+        }
+        if (existing != null) return
+        alarms.setInexactRepeating(
+            AlarmManager.RTC, System.currentTimeMillis() + refreshInterval, refreshInterval,
+            refreshAlarm(context, PendingIntent.FLAG_UPDATE_CURRENT)
+        )
+    }
+
     fun schedule(context: Context) {
         val settings = config(context)
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         if (widgetIds(context).isEmpty() && !settings.optBoolean("thresholds") &&
             !settings.optBoolean("spikes") && (settings.optJSONArray("customThresholds")?.length() ?: 0) == 0) {
             scheduler.cancel(jobId)
+            scheduleAlarm(context, false)
             return
         }
         if (scheduler.getPendingJob(jobId) == null) scheduler.schedule(
             JobInfo.Builder(jobId, ComponentName(context, UsageMonitorJob::class.java))
-                .setPeriodic(15 * 60 * 1000L).setPersisted(true).build()
+                .setPeriodic(refreshInterval).setPersisted(true).build()
         )
+        scheduleAlarm(context, true)
     }
 
     private fun startOfDay() = Calendar.getInstance().apply {
@@ -272,7 +303,13 @@ open class UsageWidget : AppWidgetProvider() {
         UsageMonitor.schedule(context)
         val pending = goAsync()
         UsageMonitor.worker.execute {
-            try { UsageMonitor.refresh(context) } finally { pending.finish() }
+            try {
+                UsageMonitor.refresh(context)
+            } catch (_: Exception) {
+                // Permission or subscriber may change mid-refresh; the next update retries.
+            } finally {
+                pending.finish()
+            }
         }
     }
 
@@ -309,9 +346,23 @@ class UsageMonitorJob : JobService() {
 }
 
 class BootReceiver : BroadcastReceiver() {
+    // Runs after boot, app updates, clock/date changes and the repeating alarm. It re-arms the
+    // background triggers (they are lost on updates and force-stops) and refreshes the widgets,
+    // so they stay current without the app being opened.
     override fun onReceive(context: Context, intent: Intent) {
-        if (Intent.ACTION_BOOT_COMPLETED == intent.action) {
-            UsageMonitor.schedule(context)
+        UsageMonitor.schedule(context)
+        val fromAlarm = intent.action == UsageMonitor.refreshAction
+        val pending = goAsync()
+        UsageMonitor.worker.execute {
+            try {
+                if (fromAlarm || UsageMonitor.widgetIds(context).isNotEmpty()) {
+                    UsageMonitor.refresh(context, notify = fromAlarm)
+                }
+            } catch (_: Exception) {
+                // Permission or subscriber may change mid-refresh; the next trigger retries.
+            } finally {
+                pending.finish()
+            }
         }
     }
 }
