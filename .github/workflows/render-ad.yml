@@ -69,19 +69,22 @@ jobs:
           if-no-files-found: warn
       - name: Keep the captured screenshots on the ad-video-shots branch (so they can be browsed on GitHub)
         if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           test -d out/shots || exit 0
           tmp="$(mktemp -d)"
           cp -R out/shots/. "$tmp/"
+          cd "$tmp"
+          git init -q
+          git checkout -q -b ad-video-shots
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git checkout --orphan ad-video-shots
-          git rm -rf . -q || true
-          cp -R "$tmp"/. .
           git add -A
           git commit -qm "Emulator screenshots from run ${GITHUB_RUN_ID}"
-          git push -f origin HEAD:ad-video-shots
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:ad-video-shots
 
   render:
     needs: screenshots
