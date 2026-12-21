@@ -22,8 +22,8 @@ export const SCREENS: { name: string; a: number; b: number }[] = [
   { name: '02-wifi-details', a: 330, b: 375 },
   { name: '04-wifi-monthly', a: 375, b: 420 },
   { name: '03-wifi-apps', a: 420, b: 510 },
-  { name: '07-reports', a: 510, b: 555 },
-  { name: '08-plan', a: 555, b: 600 },
-  { name: '11-dashboard-dark', a: 600, b: 645 },
-  { name: '13-dashboard-arabic', a: 645, b: 9999 },
+  { name: '07-reports', a: 510, b: 600 },
+  { name: '11-dashboard-dark', a: 600, b: 638 },
+  { name: '13-dashboard-arabic', a: 638, b: 666 },
+  { name: '09-widgets', a: 666, b: 9999 },
 ];

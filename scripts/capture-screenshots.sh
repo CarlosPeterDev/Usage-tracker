@@ -82,7 +82,7 @@ dismiss_chrome_first_run() {
   done
 }
 set_clock() { adb shell "cmd alarm set-time $(($1 * 1000))" >/dev/null 2>&1 || adb shell "date @$1" >/dev/null 2>&1 || true; }
-poll_stats() { adb shell dumpsys netstats --poll >/dev/null 2>&1 || adb shell cmd netstats poll >/dev/null 2>&1 || true; }
+poll_stats() { log "poll: $(adb shell dumpsys netstats --poll 2>&1 | head -2 | tr '\n' ' ') | $(adb shell date | tr -d '\r')"; }
 net() { # net wifi|mobile
   if [ "$1" = wifi ]; then adb shell svc data disable; adb shell svc wifi enable; else adb shell svc wifi disable; adb shell svc data enable; fi
   sleep 8
@@ -207,15 +207,18 @@ if tap_text 'Settings'; then
   sleep 2
   if tap_text 'Language'; then
     sleep 2
-    ui_dump; $UI list "$WIN" | head -20
-    if tap_text 'العربية' || tap_text 'Arabic'; then sleep 2; fi
-    wait_text 'استهلاك' 6 || true
-    back; sleep 1
+    shot 10b-language
+    if tap_text 'العربية'; then
+      sleep 3
+      wait_text 'النهارده' 10 || true
+      sleep 2
+      shot 13-dashboard-arabic
+    fi
   fi
-  back; sleep 3
-  shot 13-dashboard-arabic
-  TAP_WAIT=4 tap_text 'حلّل الواي فاي' && { sleep 3; shot 14-wifi-details-arabic; }
 fi
+
+# diagnostics: how Android recorded the usage (kept in the artifact / branch for debugging)
+adb shell dumpsys netstats > "$OUT/diag/netstats.txt" 2>&1 || true
 
 # ------------------------------------------------------------------------------------------------ result
 ls -la "$OUT" | tee "$OUT/listing.txt"

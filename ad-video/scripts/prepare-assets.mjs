@@ -18,7 +18,7 @@ const REQUIRED = ['01-dashboard', '02-wifi-details'];
 // optional screen -> fallback chain
 const FALLBACK = {
   '03-wifi-apps': ['02-wifi-details'], '04-wifi-monthly': ['02-wifi-details'], '07-reports': ['01-dashboard'], '08-plan': ['01-dashboard'],
-  '11-dashboard-dark': ['01-dashboard'], '13-dashboard-arabic': ['01-dashboard'],
+  '11-dashboard-dark': ['01-dashboard'], '09-widgets': ['01-dashboard'], '13-dashboard-arabic': ['01-dashboard'],
 };
 const have = (n) => fs.existsSync(path.join(shotsDir, n + '.png')) && fs.statSync(path.join(shotsDir, n + '.png')).size > 8000;
 const report = [];

@@ -144,7 +144,7 @@ const Floaters: React.FC = () => {
     place(-0.36, -0.2, 248, 80, () => pill('Wi-Fi', C.mint), 'a1'),
     place(0.38, 0.14, 262, 66, () => pill('Mobile data', C.peach), 'a2'),
     // 02: bars growing
-    place(-0.4, -0.12, 340, 80, (k) => card(<><span style={{ fontFamily: SANS, fontWeight: 600, fontSize: fs * 0.85, color: C.sub }}>THIS WEEK</span><Bars w={u * 0.25} h={u * 0.14} values={[0.35, 0.55, 0.3, 0.8, 0.5, 0.95, 0.65]} progress={ease((f - 346) / 30)} hot={5} /></>, u * 0.31), 'b1'),
+    place(-0.4, -0.12, 340, 80, (k) => card(<><span style={{ fontFamily: SANS, fontWeight: 600, fontSize: fs * 0.85, color: C.sub }}>DAILY USAGE</span><Bars w={u * 0.25} h={u * 0.14} values={[0.35, 0.55, 0.3, 0.8, 0.5, 0.95, 0.65]} progress={ease((f - 346) / 30)} hot={5} /></>, u * 0.31), 'b1'),
     place(0.4, 0.2, 366, 54, () => pill('Tap a bar → that day', C.mint), 'b2'),
     // 03: ranked apps
     place(-0.4, 0.05, 430, 80, () => card(<>{[['1', 0.95], ['2', 0.7], ['3', 0.52], ['4', 0.3]].map(([n, v]) => (

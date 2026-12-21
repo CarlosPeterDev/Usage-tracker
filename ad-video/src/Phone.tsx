@@ -12,9 +12,9 @@ export const PHONE_ENTER = 190;
 export const PHONE_EXIT = 690;
 
 export const phoneGeometry = (portrait: boolean, width: number, height: number) => {
-  const targetH = portrait ? height * 0.5 : height * 0.8;
+  const targetH = portrait ? height * 0.56 : height * 0.8;
   const S = targetH / PH;
-  return { S, cx: portrait ? width * 0.5 : width * 0.75, cy: portrait ? height * 0.565 : height * 0.5, W: PW * S, H: PH * S };
+  return { S, cx: portrait ? width * 0.5 : width * 0.75, cy: portrait ? height * 0.575 : height * 0.5, W: PW * S, H: PH * S };
 };
 
 const Screen: React.FC<{ name: string; opacity: number; zoom?: number }> = ({ name, opacity, zoom = 1 }) => (
