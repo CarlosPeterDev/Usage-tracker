@@ -193,7 +193,6 @@ adb shell cmd uimode night yes >/dev/null 2>&1 || true
 sleep 4
 adb shell am force-stop "$APP"
 adb shell am start -W -n "$APP/.MainActivity" >/dev/null
-if wait_text 'Today’usage' 2; then :; fi
 wait_text 'Today’s usage' 20 || true
 sleep 3
 shot 11-dashboard-dark

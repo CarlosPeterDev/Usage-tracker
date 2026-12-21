@@ -1,0 +1,29 @@
+{
+  "name": "tracker-ad-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Remotion project that renders the Data Usage Tracker advertisement (vertical + landscape) from real emulator screenshots.",
+  "scripts": {
+    "prepare-assets": "node scripts/prepare-assets.mjs",
+    "check": "tsc --noEmit && node scripts/check-assets.mjs",
+    "studio": "npm run prepare-assets && remotion studio src/index.ts",
+    "still": "npm run prepare-assets && remotion still src/index.ts AdLandscape out/still.png --frame=300",
+    "render:vertical": "remotion render src/index.ts AdVertical out/data-usage-tracker-ad-vertical.mp4 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --timeout=180000",
+    "render:landscape": "remotion render src/index.ts AdLandscape out/data-usage-tracker-ad-landscape.mp4 --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --timeout=180000",
+    "render": "npm run prepare-assets && npm run render:vertical && npm run render:landscape",
+    "validate": "node scripts/validate-video.mjs vertical out/data-usage-tracker-ad-vertical.mp4 && node scripts/validate-video.mjs landscape out/data-usage-tracker-ad-landscape.mp4"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.2.5",
+    "@fontsource/noto-sans-arabic": "5.2.5",
+    "@fontsource/space-grotesk": "5.2.5",
+    "@remotion/cli": "4.0.542",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.542"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

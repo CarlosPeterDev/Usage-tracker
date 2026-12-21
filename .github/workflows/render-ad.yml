@@ -22,6 +22,8 @@ jobs:
   screenshots:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -65,3 +67,96 @@ jobs:
           name: tracker-screenshots
           path: out/shots
           if-no-files-found: warn
+      - name: Keep the captured screenshots on the ad-video-shots branch (so they can be browsed on GitHub)
+        if: always()
+        run: |
+          set -e
+          test -d out/shots || exit 0
+          tmp="$(mktemp -d)"
+          cp -R out/shots/. "$tmp/"
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan ad-video-shots
+          git rm -rf . -q || true
+          cp -R "$tmp"/. .
+          git add -A
+          git commit -qm "Emulator screenshots from run ${GITHUB_RUN_ID}"
+          git push -f origin HEAD:ad-video-shots
+
+  render:
+    needs: screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: ad-video
+    env:
+      CHROME_BIN: /usr/bin/google-chrome
+      TAG: ad-video-v1
+      V_FILE: data-usage-tracker-ad-vertical.mp4
+      L_FILE: data-usage-tracker-ad-landscape.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ad-video/package-lock.json
+      - run: |
+          sudo apt-get update -y && sudo apt-get install -y --no-install-recommends ffmpeg
+          "$CHROME_BIN" --version
+        name: Install FFmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          name: tracker-screenshots
+          path: ad-video/shots-input
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Prepare assets (screenshots, widget previews, fonts, synthesised audio)
+        run: |
+          npm run prepare-assets
+          node scripts/check-assets.mjs
+      - name: Smoke test one frame of each format
+        run: |
+          npx remotion still src/index.ts AdLandscape out/smoke-l.png --frame=300 --timeout=240000
+          npx remotion still src/index.ts AdVertical out/smoke-v.png --frame=300 --timeout=240000
+      - name: Render vertical (9:16, 1080x1920)
+        run: npx remotion render src/index.ts AdVertical "out/$V_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
+      - name: Render landscape (16:9, 1920x1080)
+        run: npx remotion render src/index.ts AdLandscape "out/$L_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
+      - name: Validate both videos and extract QA frames
+        run: |
+          node scripts/validate-video.mjs vertical "out/$V_FILE" out/qa-frames
+          node scripts/validate-video.mjs landscape "out/$L_FILE" out/qa-frames
+      - name: Build QA contact sheets
+        if: always()
+        run: |
+          for k in vertical landscape; do
+            ffmpeg -y -hide_banner -loglevel error -pattern_type glob -i "out/qa-frames/$k-*.png" \
+              -vf "scale=$([ $k = vertical ] && echo 216:384 || echo 384:216),tile=6x2" -frames:v 1 "out/qa-frames/contact-sheet-$k.png" || true
+          done
+          cp public/shots-report.txt out/ || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-usage-tracker-ad
+          path: |
+            ad-video/out/*.mp4
+            ad-video/out/*.txt
+            ad-video/out/qa-frames/*.png
+          if-no-files-found: warn
+      - name: Publish to the ad-video-v1 pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES="Data Usage Tracker advertisement (30 s, 30 fps, H.264 + AAC), vertical 1080x1920 and landscape 1920x1080. Screenshots are captured from the real app on an Android emulator; see ad-video/README.md. Built from commit ${GITHUB_SHA} by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "out/$V_FILE" "out/$L_FILE" --clobber
+            gh release edit "$TAG" --prerelease --notes "$NOTES"
+          else
+            gh release create "$TAG" "out/$V_FILE" "out/$L_FILE" --title "Data Usage Tracker ad video" --prerelease --target "$GITHUB_SHA" --notes "$NOTES"
+          fi
+          gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'
