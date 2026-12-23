@@ -1,0 +1,10 @@
+01-dashboard: captured
+02-wifi-details: captured
+03-wifi-apps: captured
+04-wifi-monthly: captured
+07-reports: captured
+08-plan: captured
+11-dashboard-dark: captured
+14-home-widgets: captured
+08-plan-editor: captured
+13-dashboard-arabic: captured
