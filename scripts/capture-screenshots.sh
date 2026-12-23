@@ -187,11 +187,22 @@ if tap_text 'Mobile data plan'; then
   sleep 3
   if tap_text 'Set your allowance' || tap_text 'left'; then
     sleep 2
-    if tap_text 'Plan size'; then
-      sleep 1; adb shell input text 5; sleep 1
-      adb shell input keyevent KEYCODE_BACK; sleep 1.5   # hides the keyboard only
-    fi
+    typed() { ui_dump; $UI list "$WIN" | grep -qE ' 5$'; }
+    for attempt in 1 2 3; do
+      tap_text 'Plan size' || break
+      sleep 2
+      adb shell input keyevent KEYCODE_5; sleep 1
+      if typed; then break; fi
+      adb shell input text 5; sleep 1
+      if typed; then break; fi
+    done
+    log "plan size typed: $(typed && echo yes || echo no)"; $UI list "$WIN" | head -20
+    if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; sleep 1.5; fi   # hide the keyboard (never the dialog)
+    # the alerts switch is off by default: turn it on so the editor shows "Alerts at 50%, 80% and 100%" enabled
+    tap_text 'Alerts at 50%' || true
+    sleep 1
     shot 08-plan-editor
+    adb exec-out screencap -p > "$OUT/dbg-plan-editor.png"
     tap_text 'Save' || true
     sleep 4
     shot 08-plan
