@@ -1,0 +1,63 @@
+1
+00:00:00,700 --> 00:00:02,260
+Where did your data go?
+
+2
+00:00:04,410 --> 00:00:05,583
+Meet Data Usage Tracker.
+
+3
+00:00:05,603 --> 00:00:07,500
+See where every megabyte goes.
+
+4
+00:00:08,210 --> 00:00:10,800
+Wi-Fi and mobile data, side by side.
+
+5
+00:00:11,210 --> 00:00:12,075
+Day, week, month.
+
+6
+00:00:12,095 --> 00:00:13,710
+Just tap any bar.
+
+7
+00:00:14,210 --> 00:00:15,570
+Every app, ranked.
+
+8
+00:00:17,060 --> 00:00:19,650
+Reports, CSV export, and plan alerts.
+
+9
+00:00:19,720 --> 00:00:24,230
+Set data alerts at 50, 80 or 100 percent, and the app warns you before your plan runs out.
+
+10
+00:00:24,300 --> 00:00:24,813
+Light or dark.
+
+11
+00:00:24,833 --> 00:00:25,801
+English or Arabic.
+
+12
+00:00:25,821 --> 00:00:27,160
+Widgets on your home screen.
+
+13
+00:00:27,420 --> 00:00:28,417
+Private by design.
+
+14
+00:00:28,437 --> 00:00:30,460
+Your history stays on your device.
+
+15
+00:00:30,800 --> 00:00:31,996
+Data Usage Tracker.
+
+16
+00:00:32,016 --> 00:00:33,570
+Download for Android.

@@ -182,7 +182,24 @@ TAP_WAIT=4 tap_text 'Analyze mobile data' && { sleep 3; shot 06-mobile-details; 
 sleep 2
 if tap_text 'Usage reports'; then sleep 4; shot 07-reports; swipe_up; shot 07b-reports-apps; back; fi
 sleep 2
-if tap_text 'Mobile data plan'; then sleep 3; shot 08-plan; back; fi
+# Data plan + alerts: set a 5 GB plan, film the editor (alerts switch on) and the saved plan page.
+if tap_text 'Mobile data plan'; then
+  sleep 3
+  if tap_text 'Set your allowance' || tap_text 'left'; then
+    sleep 2
+    if tap_text 'Plan size'; then
+      sleep 1; adb shell input text 5; sleep 1
+      adb shell input keyevent KEYCODE_BACK; sleep 1.5   # hides the keyboard only
+    fi
+    shot 08-plan-editor
+    tap_text 'Save' || true
+    sleep 4
+    shot 08-plan
+  else
+    shot 08-plan
+  fi
+  back
+fi
 sleep 2
 # Real home-screen widgets: use the app's own "Add widget" picker, confirm the launcher's pin dialog, repeat for all three, then film the home screen.
 pin_widget() { # pin_widget SUBTITLE_TEXT INDEX NAME

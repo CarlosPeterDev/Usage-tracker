@@ -12,19 +12,23 @@ fs.mkdirSync(outDir, { recursive: true });
 
 // Film timeline (s). The film is 34 s: the 30 s music gets two extra bars (4 s) inserted at 16 s so the "alerts" part can be explained.
 // voice lines, in order: 01 hook, 02 meet, 03 side by side, 04 day/week/month, 05 every app, 06 reports, 10 alerts, 07 look+language+widgets, 08 private, 09 brand
-const VO = [['01', 0.7], ['02', 4.4], ['03', 8.2], ['04', 11.2], ['05', 14.2], ['06', 17.0], ['10', 19.7], ['07', 24.3], ['08', 27.4], ['09', 30.8]];
+const starts = JSON.parse(fs.readFileSync(path.join(root, 'vo-starts.json'), 'utf8'));
+const cueWords = JSON.parse(fs.readFileSync(path.join(root, 'cue-words.json'), 'utf8'));
+const timing = JSON.parse(fs.readFileSync(path.join(root, 'word-timing.json'), 'utf8'));
+const VO = ['01', '02', '03', '04', '05', '06', '10', '07', '08', '09'].map((n) => [n, starts[n]]);
+const cueTime = (lang, c) => starts[c.line] + timing[lang][c.line].words[c[lang]][1] + (c.plus ?? 0);
 const TOTAL_S = 34;
 // sound effect, start (s), gain (kept low so the voice stays on top)
-const SFX = [
+const SFX_BASE = [
   ['sfx_drain_down', 0.3, 0.26], ['sfx_riser_short', 2.05, 0.32], ['sfx_impact_soft', 3.45, 0.44], ['sfx_chime_success', 4.3, 0.24],
   ['sfx_whoosh_soft', 7.9, 0.22], ['sfx_whoosh_soft', 10.9, 0.22], ['sfx_whoosh_soft', 13.9, 0.22], ['sfx_whoosh_soft', 16.9, 0.22], ['sfx_whoosh_soft', 23.9, 0.22],
-  ...[8.27, 8.7, 11.3, 12.2, 14.3, 15.1, 17.9, 19.8, 20.6, 21.4, 22.2, 24.1, 24.6, 25.6, 26.0, 26.4].map((t) => ['sfx_ui_pop', t, 0.42]),
-  ['sfx_swish_long', 26.7, 0.2], ['sfx_chime_success', 28.4, 0.3], ['sfx_whoosh_soft', 30.35, 0.2], ['sfx_logo_sting', 30.6, 0.4], ['sfx_ui_blip', 32.9, 0.48],
+  ['sfx_swish_long', 26.7, 0.2], ['sfx_chime_success', 28.4, 0.3], ['sfx_whoosh_soft', 30.35, 0.2], ['sfx_logo_sting', 30.6, 0.4], ['sfx_ui_blip', 32.1, 0.48],
 ];
 const MUSIC_GAIN = 0.5;
 const VO_AT = VO.map((v) => v[1]);
 
 for (const lang of ['en', 'ar']) {
+  const SFX = [...SFX_BASE, ...Object.values(cueWords).filter((c) => c.pop !== false).map((c) => ['sfx_ui_pop', cueTime(lang, c) - 0.03, 0.42])];
   const sfx = (n) => path.join(root, 'sfx', n + '.wav');
   const vo = (i) => path.join(root, `vo_${lang}`, `vo_${VO[i][0]}${lang === 'ar' ? '_ar' : ''}.wav`);
   const inputs = [path.join(root, 'music/music_full.wav'), ...VO_AT.map((_, i) => vo(i)), ...SFX.map(([n]) => sfx(n))];

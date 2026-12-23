@@ -1,0 +1,23 @@
+{
+  "project": "Data Usage Tracker — VO Line 10 (Data Plan Alerts)",
+  "format": "WAV, 48 kHz, stereo, 24-bit PCM",
+  "voice": "Zephyr (Google TTS generate_speech)",
+  "files": [
+    {
+      "file": "vo_en/vo_10.wav",
+      "language": "en-US",
+      "text": "Set data alerts at 50, 80 or 100 percent, and the app warns you before your plan runs out.",
+      "duration_s": 4.407,
+      "tempo_adjustment": 1.193,
+      "peak_dbfs": -1.5
+    },
+    {
+      "file": "vo_ar/vo_10_ar.wav",
+      "language": "ar-EG",
+      "text": "حط تنبيه عند ٥٠ أو ٨٠ أو ١٠٠ في المية، والتطبيق هيبلّغك قبل ما الباقة تخلص.",
+      "duration_s": 4.435,
+      "tempo_adjustment": 1.128,
+      "peak_dbfs": -1.5
+    }
+  ]
+}

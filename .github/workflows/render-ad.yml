@@ -179,10 +179,10 @@ jobs:
         run: |
           NOTES="Data Usage Tracker advertisement (30 s, 30 fps, H.264 + AAC), vertical 1080x1920 and landscape 1920x1080. Screenshots are captured from the real app on an Android emulator; see ad-video/README.md. Built from commit ${GITHUB_SHA} by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" --clobber
+            gh release upload "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" subtitles/data-usage-tracker-ad-en.srt subtitles/data-usage-tracker-ad-ar.srt --clobber
             gh release edit "$TAG" --prerelease --notes "$NOTES"
           else
-            gh release create "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" --title "Data Usage Tracker ad video" --prerelease --target "$GITHUB_SHA" --notes "$NOTES"
+            gh release create "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" subtitles/data-usage-tracker-ad-en.srt subtitles/data-usage-tracker-ad-ar.srt --title "Data Usage Tracker ad video" --prerelease --target "$GITHUB_SHA" --notes "$NOTES"
           fi
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'
       - name: Keep the QA frames on the ad-video-qa branch (so they can be browsed on GitHub)
