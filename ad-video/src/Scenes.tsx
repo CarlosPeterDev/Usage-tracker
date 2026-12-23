@@ -118,52 +118,58 @@ const Floaters: React.FC = () => {
     const k = spring({ frame: f - at, fps, config: { damping: 14, stiffness: 120 } });
     return { k, o: Math.min(1, k * 1.4) * interpolate(f, [at + life - 8, at + life], [1, 0], clamp) };
   };
-  const place = (dx: number, dy: number, at: number, life: number, node: (k: number) => React.ReactNode, key: string) => {
+  // Everything sits BESIDE the phone, never over its screen: left/right of the phone edge, inside the free space.
+  const g = phoneGeometry(portrait, width, height);
+  const gap = u * 0.018;
+  const spaceL = Math.max(u * 0.2, g.cx - g.W / 2 - gap - (portrait ? u * 0.03 : width * 0.47));
+  const spaceR = Math.max(u * 0.2, width - u * 0.03 - (g.cx + g.W / 2 + gap));
+  const place = (side: -1 | 1, dy: number, at: number, life: number, node: (k: number, sp: number) => React.ReactNode, key: string) => {
     const { k, o } = pop(at, life);
     if (o <= 0.01) return null;
-    const px = portrait ? dx * 0.62 : -0.31;
+    const sp = side < 0 ? spaceL : spaceR;
+    const x = side < 0 ? g.cx - g.W / 2 - gap : g.cx + g.W / 2 + gap;
     return (
-      <div key={key} style={{ position: 'absolute', left: cx + px * u, top: cy + dy * u, transform: `translate(-50%,-50%) translateY(${(1 - k) * u * 0.05 + Math.sin((f + at) / 18) * u * 0.006}px) scale(${0.85 + 0.15 * k})`, opacity: o }}>
-        {node(k)}
+      <div key={key} style={{ position: 'absolute', left: x, top: g.cy + dy * u, width: sp, display: 'flex', justifyContent: side < 0 ? 'flex-end' : 'flex-start', transform: `translate(${side < 0 ? '-100%' : '0'},-50%) translateY(${(1 - k) * u * 0.05 + Math.sin((f + at) / 18) * u * 0.006}px) scale(${0.85 + 0.15 * k})`, transformOrigin: side < 0 ? 'right center' : 'left center', opacity: o }}>
+        {node(k, sp)}
       </div>
     );
   };
-  const fs = u * 0.03;
+  const fs = u * (portrait ? 0.027 : 0.028);
   const pill = (label: string, dot: string, n?: string) => (
-    <Glass style={{ padding: `${u * 0.014}px ${u * 0.03}px`, display: 'flex', alignItems: 'center', gap: u * 0.014, whiteSpace: 'nowrap' }}>
-      <div style={{ width: u * 0.02, height: u * 0.02, borderRadius: 99, background: dot }} />
-      <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fs, color: C.text }}>{label}</span>
-      {n && <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: fs, color: dot }}>{n}</span>}
+    <Glass style={{ padding: `${u * 0.013}px ${u * 0.022}px`, display: 'flex', alignItems: 'center', gap: u * 0.012, maxWidth: '100%' }}>
+      <div style={{ flex: 'none', width: u * 0.018, height: u * 0.018, borderRadius: 99, background: dot }} />
+      <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fs, color: C.text, lineHeight: 1.2 }}>{label}{n ? <> <span style={{ fontFamily: DISPLAY, color: dot }}>{n}</span></> : null}</span>
     </Glass>
   );
   const card = (children: React.ReactNode, w: number) => (
-    <Glass style={{ borderRadius: u * 0.04, padding: u * 0.03, width: w, display: 'flex', flexDirection: 'column', gap: u * 0.014 }}>{children}</Glass>
+    <Glass style={{ borderRadius: u * 0.035, padding: u * 0.024, width: w, display: 'flex', flexDirection: 'column', gap: u * 0.012 }}>{children}</Glass>
   );
   const items: React.ReactNode[] = [
     // 01: the two network tiles
-    place(-0.36, -0.2, 248, 80, () => pill('Wi-Fi', C.mint), 'a1'),
-    place(0.38, 0.14, 262, 66, () => pill('Mobile data', C.peach), 'a2'),
+    place(-1, -0.2, 248, 80, () => pill('Wi-Fi', C.mint), 'a1'),
+    place(1, 0.14, 262, 66, () => pill('Mobile data', C.peach), 'a2'),
     // 02: bars growing
-    place(-0.4, -0.12, 340, 80, (k) => card(<><span style={{ fontFamily: SANS, fontWeight: 600, fontSize: fs * 0.85, color: C.sub }}>DAILY USAGE</span><Bars w={u * 0.25} h={u * 0.14} values={[0.35, 0.55, 0.3, 0.8, 0.5, 0.95, 0.65]} progress={ease((f - 346) / 30)} hot={5} /></>, u * 0.31), 'b1'),
-    place(0.4, 0.2, 366, 54, () => pill('Tap a bar → that day', C.mint), 'b2'),
+    place(-1, -0.12, 340, 80, (k, sp) => card(<><span style={{ fontFamily: SANS, fontWeight: 600, fontSize: fs * 0.85, color: C.sub }}>DAILY USAGE</span><Bars w={sp - u * 0.05} h={u * 0.12} values={[0.35, 0.55, 0.3, 0.8, 0.5, 0.95, 0.65]} progress={ease((f - 346) / 30)} hot={5} /></>, sp), 'b1'),
+    place(1, 0.2, 366, 54, () => pill('Tap a bar', C.mint), 'b2'),
     // 03: ranked apps
-    place(-0.4, 0.05, 430, 80, () => card(<>{[['1', 0.95], ['2', 0.7], ['3', 0.52], ['4', 0.3]].map(([n, v]) => (
-      <div key={String(n)} style={{ display: 'flex', alignItems: 'center', gap: u * 0.014 }}>
+    place(-1, 0.05, 430, 80, (k, sp) => card(<>{[['1', 0.95], ['2', 0.7], ['3', 0.52], ['4', 0.3]].map(([n, v]) => (
+      <div key={String(n)} style={{ display: 'flex', alignItems: 'center', gap: u * 0.012 }}>
         <span style={{ fontFamily: DISPLAY, fontWeight: 700, color: C.mint, fontSize: fs }}>{n}</span>
-        <div style={{ height: u * 0.016, borderRadius: 99, width: u * 0.26 * Number(v) * ease((f - 436) / 24), background: `linear-gradient(90deg, ${C.mint}, ${C.mintDeep})` }} />
-      </div>))}</>, u * 0.34), 'c1'),
-    place(0.4, -0.16, 452, 56, () => pill('Installed + system apps', C.peach), 'c2'),
-    // 04: alerts 50 / 80 / 100
-    ...[['50%', C.mint, 524], ['80%', C.peach, 540], ['100%', C.red, 556]].map(([lab, colr, at], i) =>
-      place(-0.4 + i * 0.0, -0.2 + i * 0.16, Number(at), 44 + (2 - i) * 0 + 14 * (2 - i), () => pill('Alert at', String(colr), String(lab)), `d${i}`)),
-    place(0.4, 0.22, 572, 26, () => pill('Export CSV', C.mint), 'd4'),
-    // 05: appearance + language + widget
-    place(-0.4, -0.16, 612, 76, () => pill('Light · Dark · Auto', C.mint), 'e1'),
-    place(0.4, -0.02, 628, 62, () => pill('English · العربية', C.peach), 'e2'),
-    place(-0.36, 0.2, 644, 46, () => (
-      <Glass style={{ borderRadius: u * 0.03, padding: u * 0.012 }}>
-        <Img src={staticFile('widgets/combined_widget_preview.png')} style={{ width: u * 0.34, display: 'block', borderRadius: u * 0.02 }} />
-      </Glass>), 'e3'),
+        <div style={{ height: u * 0.014, borderRadius: 99, width: (sp - u * 0.09) * Number(v) * ease((f - 436) / 24), background: `linear-gradient(90deg, ${C.mint}, ${C.mintDeep})` }} />
+      </div>))}</>, sp), 'c1'),
+    place(1, -0.16, 452, 56, () => pill('System apps too', C.peach), 'c2'),
+    // 04: CSV, then alerts at 50 / 80 / 100 (spoken at 19.7 s) and the one-line explanation
+    place(1, -0.2, 540, 70, () => pill('Export CSV', C.mint), 'd0'),
+    place(-1, -0.2, 592, 128, () => pill('Alert at', C.mint, '50%'), 'd1'),
+    place(-1, -0.04, 616, 104, () => pill('Alert at', C.peach, '80%'), 'd2'),
+    place(-1, 0.12, 640, 80, () => pill('Alert at', C.red, '100%'), 'd3'),
+    place(1, 0.1, 664, 56, () => pill('Warns you before it runs out', C.mint), 'd4'),
+    // 05: appearance, language, and the three real widgets
+    place(-1, -0.16, 722, 50, () => pill('Light · Dark · Auto', C.mint), 'e1'),
+    place(1, -0.02, 736, 36, () => pill('English · العربية', C.peach), 'e2'),
+    place(-1, -0.2, 764, 60, () => pill('Wi-Fi + mobile data', C.mint), 'e3'),
+    place(1, -0.02, 776, 50, () => pill('Wi-Fi only', C.mint), 'e4'),
+    place(-1, 0.16, 788, 40, () => pill('Mobile data only', C.peach), 'e5'),
   ];
   return <AbsoluteFill>{items}</AbsoluteFill>;
 };

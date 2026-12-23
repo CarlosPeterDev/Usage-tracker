@@ -184,7 +184,36 @@ if tap_text 'Usage reports'; then sleep 4; shot 07-reports; swipe_up; shot 07b-r
 sleep 2
 if tap_text 'Mobile data plan'; then sleep 3; shot 08-plan; back; fi
 sleep 2
-if tap_text 'Add widget'; then sleep 3; shot 09-widgets; back; fi
+# Real home-screen widgets: use the app's own "Add widget" picker, confirm the launcher's pin dialog, repeat for all three, then film the home screen.
+pin_widget() { # pin_widget SUBTITLE_TEXT INDEX NAME
+  tap_text 'Add widget' || return 1
+  sleep 2
+  tap_text "$1" "$2" || { log "widget picker item not found: $1 #$2"; $UI list "$WIN" | head -30; back; return 1; }
+  sleep 3
+  ui_dump; log "pin dialog UI for $3:"; $UI list "$WIN" | head -30
+  adb exec-out screencap -p > "$OUT/dbg-pin-$3.png"
+  local t i
+  for t in 'Add to home screen' 'Add automatically' 'Add'; do
+    for i in 0 1 2; do
+      if ! has_text 'Cancel'; then break 2; fi
+      tap_text "$t" "$i" || break
+      sleep 2
+    done
+  done
+  sleep 3
+  log "pinned $3 (dialog still open: $(has_text 'Cancel' && echo yes || echo no))"
+  adb shell am start -W -n "$APP/.MainActivity" >/dev/null
+  wait_text 'Today’s usage' 20 || true
+  sleep 2
+}
+pin_widget '3 × 1' 0 both || true
+pin_widget '2 × 1' 0 wifi || true
+pin_widget '2 × 1' 1 mobile || true
+adb shell input keyevent KEYCODE_HOME
+sleep 6
+shot 14-home-widgets
+adb shell am start -W -n "$APP/.MainActivity" >/dev/null
+wait_text 'Today’s usage' 20 || true
 sleep 2
 if tap_text 'Settings'; then sleep 3; shot 10-settings; back; fi
 

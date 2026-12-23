@@ -25,8 +25,8 @@ check(v.codec_name === 'h264', `video codec h264 (got ${v.codec_name})`);
 check(v.pix_fmt === 'yuv420p', `pixel format yuv420p for broad playback (got ${v.pix_fmt})`);
 check(v.width === want[0] && v.height === want[1], `resolution ${want[0]}x${want[1]} (got ${v.width}x${v.height})`);
 check(Math.abs(num / den - 30) < 0.01, `frame rate 30 fps (got ${(num / den).toFixed(3)})`);
-check(Math.abs(dur - 30) < 0.25, `duration ~30 s (got ${dur.toFixed(2)} s)`);
-check(parseInt(v.nb_frames ?? '0', 10) === 900 || Math.abs(parseFloat(v.duration) * 30 - 900) < 2, `900 frames`);
+check(Math.abs(dur - 34) < 0.25, `duration ~34 s (got ${dur.toFixed(2)} s)`);
+check(parseInt(v.nb_frames ?? '0', 10) === 1020 || Math.abs(parseFloat(v.duration) * 30 - 1020) < 2, `1020 frames`);
 check(!!a && a.codec_name === 'aac', `AAC audio track present (got ${a?.codec_name ?? 'none'})`);
 check(probe.format.format_name.includes('mp4'), 'MP4 container');
 check(size > 1.5e6 && size < 80e6, `file size sane (${(size / 1e6).toFixed(1)} MB)`);
@@ -51,7 +51,7 @@ check(freezes.length === 0, `no frozen stretches > 1.2 s (${freezes.length ? 'at
 fs.mkdirSync(framesDir, { recursive: true });
 const frames = [
   ['01-hook-ring', 45], ['01-hook-text', 85], ['02-reveal-icon', 150], ['02-phone-rise', 215], ['03-feature-1', 300], ['03-feature-2', 390],
-  ['03-feature-3', 470], ['03-feature-4', 560], ['03-feature-5', 650], ['04-privacy', 750], ['05-brand-icon', 830], ['05-brand-final', 898],
+  ['03-feature-3', 470], ['03-feature-4a', 560], ['03-feature-4b', 650], ['03-feature-4c', 700], ['03-feature-5a', 735], ['03-feature-5b', 790], ['04-privacy', 870], ['05-brand-icon', 950], ['05-brand-final', 1018],
 ];
 for (const [name, fr] of frames) {
   const out = path.join(framesDir, `${kind}-${name}.png`);

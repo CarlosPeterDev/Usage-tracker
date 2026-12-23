@@ -9,7 +9,7 @@ import { SCREENS, T } from './scenes';
 const SW = 360, SH = 800; // screen: the emulator is 1080x2400, same 9:20 ratio
 const PW = SW + 28, PH = SH + 28;
 export const PHONE_ENTER = 190;
-export const PHONE_EXIT = 690;
+export const PHONE_EXIT = T.privacy;
 
 export const phoneGeometry = (portrait: boolean, width: number, height: number) => {
   const targetH = portrait ? height * 0.56 : height * 0.8;

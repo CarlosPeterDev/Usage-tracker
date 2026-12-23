@@ -10,32 +10,39 @@ const root = path.resolve(here, '../audio');
 const outDir = path.resolve(here, '../public/audio');
 fs.mkdirSync(outDir, { recursive: true });
 
-// seconds on the film timeline (30 fps): voice line n starts here
-const VO_AT = [0.7, 4.4, 8.2, 11.2, 14.2, 17.2, 20.2, 23.4, 26.8];
-// sound effect, start (s), gain
+// Film timeline (s). The film is 34 s: the 30 s music gets two extra bars (4 s) inserted at 16 s so the "alerts" part can be explained.
+// voice lines, in order: 01 hook, 02 meet, 03 side by side, 04 day/week/month, 05 every app, 06 reports, 10 alerts, 07 look+language+widgets, 08 private, 09 brand
+const VO = [['01', 0.7], ['02', 4.4], ['03', 8.2], ['04', 11.2], ['05', 14.2], ['06', 17.0], ['10', 19.7], ['07', 24.3], ['08', 27.4], ['09', 30.8]];
+const TOTAL_S = 34;
+// sound effect, start (s), gain (kept low so the voice stays on top)
 const SFX = [
-  ['sfx_drain_down', 0.3, 0.32], ['sfx_riser_short', 2.05, 0.4], ['sfx_impact_soft', 3.45, 0.55], ['sfx_chime_success', 4.3, 0.3],
-  ['sfx_whoosh_soft', 7.9, 0.28], ['sfx_whoosh_soft', 10.9, 0.28], ['sfx_whoosh_soft', 13.9, 0.28], ['sfx_whoosh_soft', 16.9, 0.28], ['sfx_whoosh_soft', 19.9, 0.28],
-  ...[8.27, 8.7, 11.3, 12.2, 14.3, 15.1, 17.5, 18.0, 18.5, 19.1, 20.4, 20.9, 21.5].map((t) => ['sfx_ui_pop', t, 0.55]),
-  ['sfx_swish_long', 22.7, 0.25], ['sfx_chime_success', 24.4, 0.38], ['sfx_whoosh_soft', 26.35, 0.25], ['sfx_logo_sting', 26.6, 0.5], ['sfx_ui_blip', 28.9, 0.6],
+  ['sfx_drain_down', 0.3, 0.26], ['sfx_riser_short', 2.05, 0.32], ['sfx_impact_soft', 3.45, 0.44], ['sfx_chime_success', 4.3, 0.24],
+  ['sfx_whoosh_soft', 7.9, 0.22], ['sfx_whoosh_soft', 10.9, 0.22], ['sfx_whoosh_soft', 13.9, 0.22], ['sfx_whoosh_soft', 16.9, 0.22], ['sfx_whoosh_soft', 23.9, 0.22],
+  ...[8.27, 8.7, 11.3, 12.2, 14.3, 15.1, 17.9, 19.8, 20.6, 21.4, 22.2, 24.1, 24.6, 25.6, 26.0, 26.4].map((t) => ['sfx_ui_pop', t, 0.42]),
+  ['sfx_swish_long', 26.7, 0.2], ['sfx_chime_success', 28.4, 0.3], ['sfx_whoosh_soft', 30.35, 0.2], ['sfx_logo_sting', 30.6, 0.4], ['sfx_ui_blip', 32.9, 0.48],
 ];
-const MUSIC_GAIN = 0.62;
+const MUSIC_GAIN = 0.5;
+const VO_AT = VO.map((v) => v[1]);
 
 for (const lang of ['en', 'ar']) {
   const sfx = (n) => path.join(root, 'sfx', n + '.wav');
-  const vo = (i) => path.join(root, `vo_${lang}`, `vo_0${i + 1}${lang === 'ar' ? '_ar' : ''}.wav`);
+  const vo = (i) => path.join(root, `vo_${lang}`, `vo_${VO[i][0]}${lang === 'ar' ? '_ar' : ''}.wav`);
   const inputs = [path.join(root, 'music/music_full.wav'), ...VO_AT.map((_, i) => vo(i)), ...SFX.map(([n]) => sfx(n))];
   for (const f of inputs) if (!fs.existsSync(f)) throw new Error('missing audio file ' + f);
   const ms = (s) => Math.round(s * 1000);
   const f = [];
-  f.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${MUSIC_GAIN}[mus]`);
+  f.push(`[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${MUSIC_GAIN},asplit=3[m1][m2][m3]`);
+  f.push(`[m1]atrim=0:16,asetpts=PTS-STARTPTS,afade=t=out:st=15.99:d=0.01[ma]`);
+  f.push(`[m2]atrim=12:16,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=3.99:d=0.01[mb]`);
+  f.push(`[m3]atrim=16:30,asetpts=PTS-STARTPTS,afade=t=in:d=0.01[mc]`);
+  f.push(`[ma][mb][mc]concat=n=3:v=0:a=1[mus]`);
   VO_AT.forEach((t, i) => f.push(`[${i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms(t)}|${ms(t)}[v${i}]`));
   f.push(`${VO_AT.map((_, i) => `[v${i}]`).join('')}amix=inputs=${VO_AT.length}:normalize=0:dropout_transition=0,asplit=2[vo][vokey]`);
   f.push(`[mus][vokey]sidechaincompress=threshold=0.02:ratio=7:attack=25:release=450:makeup=1[musd]`);
   const s0 = 1 + VO_AT.length;
   SFX.forEach(([, t, g], i) => f.push(`[${s0 + i}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms(t)}|${ms(t)},volume=${g}[s${i}]`));
   f.push(`${SFX.map((_, i) => `[s${i}]`).join('')}amix=inputs=${SFX.length}:normalize=0:dropout_transition=0[sfx]`);
-  f.push(`[musd][vo][sfx]amix=inputs=3:normalize=0:dropout_transition=0,apad=whole_dur=30,atrim=0:30,afade=t=in:d=0.05,afade=t=out:st=29.4:d=0.6,alimiter=limit=0.89:level=false[out]`);
+  f.push(`[musd][vo][sfx]amix=inputs=3:normalize=0:dropout_transition=0,apad=whole_dur=${TOTAL_S},atrim=0:${TOTAL_S},afade=t=in:d=0.05,afade=t=out:st=${TOTAL_S - 0.6}:d=0.6,alimiter=limit=0.84:level=false[out]`);
   const args = ['-y', '-hide_banner', '-loglevel', 'error', ...inputs.flatMap((i) => ['-i', i]), '-filter_complex', f.join(';'), '-map', '[out]', '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', path.join(outDir, `soundtrack-${lang}.wav`)];
   execFileSync('ffmpeg', args, { stdio: 'inherit' });
   const loud = execFileSync('ffmpeg', ['-nostats', '-i', path.join(outDir, `soundtrack-${lang}.wav`), '-af', 'ebur128=peak=true', '-f', 'null', '-'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
