@@ -212,7 +212,7 @@ PYEOF
       if typed; then break; fi
     done
     log "plan size typed: $(typed && echo yes || echo no)"; $UI list "$WIN" | head -20
-    if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; sleep 1.5; fi   # hide the keyboard (never the dialog)
+    # (no soft keyboard on this emulator image: do NOT press back here, it would close the dialog)
     # the alerts switch is off by default: turn it on so the editor shows "Alerts at 50%, 80% and 100%" enabled
     tap_text 'Alerts at 50%' || true
     sleep 1
