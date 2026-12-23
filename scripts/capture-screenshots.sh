@@ -187,9 +187,24 @@ if tap_text 'Mobile data plan'; then
   sleep 3
   if tap_text 'Set your allowance' || tap_text 'left'; then
     sleep 2
+    tap_first_edit() { # the plan-size field has no label in the accessibility tree: tap the first EditText of the dialog
+      ui_dump
+      local xy
+      xy=$(python3 -I - "$WIN" <<'PYEOF'
+import re, sys
+import xml.etree.ElementTree as ET
+for n in ET.parse(sys.argv[1]).getroot().iter('node'):
+    if n.get('class') == 'android.widget.EditText':
+        l, t, r, b = map(int, re.findall(r'\d+', n.get('bounds')))
+        print((l + r) // 2, (t + b) // 2)
+        break
+PYEOF
+)
+      [ -n "$xy" ] && adb shell input tap $xy
+    }
     typed() { ui_dump; $UI list "$WIN" | grep -qE ' 5$'; }
     for attempt in 1 2 3; do
-      tap_text 'Plan size' || break
+      tap_first_edit || break
       sleep 2
       adb shell input keyevent KEYCODE_5; sleep 1
       if typed; then break; fi
