@@ -1,0 +1,138 @@
+Directory:
+  /data/misc/apexdata/com.android.tethering/netstats
+Configs:
+  netstats_combine_subtype_enabled=false 
+  netstats_store_files_in_apexdata=true 
+  netstats_import_legacy_target_attempts=1 
+  platform legacy stats import attempts count=1 
+  platform legacy stats import successes count=1 
+  platform legacy stats import fallbacks count=0 
+Active interfaces:
+  iface=wlan0 ident=[{type=1, ratType=COMBINED, wifiNetworkKey="AndroidWifi"open, metered=false, defaultNetwork=true, oemManaged=OEM_NONE, subId=-1}] 
+Active UID interfaces:
+  iface=wlan0 ident=[{type=1, ratType=COMBINED, wifiNetworkKey="AndroidWifi"open, metered=false, defaultNetwork=true, oemManaged=OEM_NONE, subId=-1}] 
+All wifi interfaces:
+  wlan0 
+All mobile interfaces:
+  eth0 
+Top openSession callers:
+  {uid=10190,package=com.carlos.data_usage_tracker}=485
+  {uid=1000,package=android}=201
+  {uid=10131,package=com.android.vending}=62
+
+Stats Providers:
+  OffloadController Xt:
+    NetworkStats: elapsedRealtime=0
+  BpfCoordinator Xt:
+    NetworkStats: elapsedRealtime=0
+  ImsPhoneCallTracker Xt:
+    NetworkStats: elapsedRealtime=0
+
+Stats Observers:
+  RequestInfo from pid/uid:498/1000(android) for DataUsageRequest [ requestId=1, networkTemplate=NetworkTemplate: matchRule=MOBILE, matchSubscriberIds=[], matchWifiNetworkKeys=[], thresholdInBytes=0 ] accessLevel:3
+  RequestInfo from pid/uid:498/1000(android) for DataUsageRequest [ requestId=2, networkTemplate=NetworkTemplate: matchRule=WIFI, matchSubscriberIds=[], matchWifiNetworkKeys=[], thresholdInBytes=0 ] accessLevel:3
+
+Dev stats:
+  Pending bytes: 
+  History since boot:
+Xt stats:
+  Pending bytes: 63125
+  History since boot:
+  ident=[{type=0, ratType=3, subscriberId=310260..., metered=true, defaultNetwork=false, oemManaged=OEM_NONE, subId=1}] uid=-1 set=ALL tag=0x0
+    NetworkStatsHistory: bucketDuration=3600
+      st=1798020000 rb=8457 rp=36 tb=6115 tp=47 op=0
+  ident=[{type=0, ratType=3, subscriberId=310260..., metered=true, defaultNetwork=true, oemManaged=OEM_NONE, subId=1}] uid=-1 set=ALL tag=0x0
+    NetworkStatsHistory: bucketDuration=3600
+      st=1798020000 rb=95163323 rp=64621 tb=662984 tp=14041 op=0
+  ident=[{type=1, ratType=COMBINED, wifiNetworkKey="AndroidWifi"open, metered=false, defaultNetwork=false, oemManaged=OEM_NONE, subId=-1}] uid=-1 set=ALL tag=0x0
+    NetworkStatsHistory: bucketDuration=3600
+      st=1798020000 rb=912 rp=9 tb=877 tp=12 op=0
+  ident=[{type=1, ratType=COMBINED, wifiNetworkKey="AndroidWifi"open, metered=false, defaultNetwork=true, oemManaged=OEM_NONE, subId=-1}] uid=-1 set=ALL tag=0x0
+    NetworkStatsHistory: bucketDuration=3600
+      st=1798020000 rb=399377935 rp=279908 tb=4647151 tp=70487 op=0
+
+InterfaceMapUpdater:
+  BPF map status:
+    IfaceIndexNameMap: OK
+  BPF map content:
+    IfaceIndexNameMap:
+      ifaceIndex=2 ifaceName=dummy0
+      ifaceIndex=16 ifaceName=wlan0
+      ifaceIndex=6 ifaceName=gre0
+      ifaceIndex=4 ifaceName=ifb1
+      ifaceIndex=12 ifaceName=ip6tnl0
+      ifaceIndex=10 ifaceName=ip6_vti0
+      ifaceIndex=9 ifaceName=ip_vti0
+      ifaceIndex=15 ifaceName=eth0
+      ifaceIndex=13 ifaceName=ip6gre0
+      ifaceIndex=14 ifaceName=hwsim0
+      ifaceIndex=7 ifaceName=gretap0
+      ifaceIndex=1 ifaceName=lo
+      ifaceIndex=5 ifaceName=tunl0
+      ifaceIndex=3 ifaceName=ifb0
+      ifaceIndex=11 ifaceName=sit0
+      ifaceIndex=8 ifaceName=erspan0
+
+BPF map status:
+  mCookieTagMap: OK
+  mUidCounterSetMap: OK
+  mAppUidStatsMap: OK
+  mStatsMapA: OK
+  mStatsMapB: OK
+  mIfaceStatsMap: OK
+
+BPF map content:
+  mCookieTagMap:
+    cookie=1930 tag=0x30008100 uid=10129
+    cookie=2786 tag=0x407 uid=10129
+    cookie=1505 tag=0x8006401 uid=10129
+    cookie=4958 tag=0x30008100 uid=10129
+    cookie=4957 tag=0x34000609 uid=10125
+    cookie=5819 tag=0x401 uid=10129
+    cookie=5423 tag=0xffffff82 uid=1051
+  mUidCounterSetMap:
+    uid=1073 set=1
+    uid=10163 set=1
+    uid=10125 set=1
+    uid=10131 set=1
+    uid=10162 set=1
+    uid=10175 set=1
+    uid=1000 set=1
+    uid=1001 set=1
+    uid=1002 set=1
+    uid=10190 set=1
+    uid=1068 set=1
+    uid=10132 set=1
+    uid=10185 set=1
+    uid=10129 set=1
+  mAppUidStatsMap:
+    uid rxBytes rxPackets txBytes txPackets
+    10133 48040 41 2072 27
+    10128 8975251 6155 68453 1445
+    1051 280 7 1356 22
+    1020 170914 516 93294 290
+    10131 833440 709 81480 507
+    1000 376 3 200 3
+    1073 68207 229 23813 217
+    10154 34601289 24204 336579 6570
+    10186 560 14 840 14
+    10132 76220554 53656 563084 10973
+    10116 45683935 30935 138782 3293
+    10129 38087622 29538 1317981 6346
+    10183 73041 181 88181 179
+    10139 10131700 6963 88362 915
+    0 0 0 49451 1047
+    10152 84392 204 54492 239
+    10143 9331 21 6847 24
+    10125 19622 36 4659 35
+    10142 278544077 189586 2399466 52675
+  mStatsMapA:
+    ifaceIndex ifaceName tag_hex uid_int cnt_set rxBytes rxPackets txBytes txPackets
+  mStatsMapB:
+    ifaceIndex ifaceName tag_hex uid_int cnt_set rxBytes rxPackets txBytes txPackets
+  mIfaceStatsMap:
+    ifaceIndex ifaceName rxBytes rxPackets txBytes txPackets
+    2 dummy0 28447 103 60438 255
+    1 lo 15005 206 15005 206
+    16 wlan0 399384553 279931 4655292 70540
+    15 eth0 95175702 64675 677535 14130
