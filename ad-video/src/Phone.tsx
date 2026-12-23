@@ -31,15 +31,13 @@ export const PhoneLayer: React.FC = () => {
   const { S, cx, cy } = phoneGeometry(portrait, width, height);
   const enter = spring({ frame: f - PHONE_ENTER, fps, config: { damping: 20, stiffness: 60 } });
   const exit = ease((f - PHONE_EXIT) / 24);
-  const t = (f - PHONE_ENTER) / (PHONE_EXIT - PHONE_ENTER);
-  // slow, smooth pose changes; the phone keeps turning a little so the 3D reads
-  const ry = interpolate(enter, [0, 1], [-58, -16]) + 34 * Math.sin(t * Math.PI * 1.6) - 10 * t;
-  const rx = interpolate(enter, [0, 1], [14, 6]) - 5 * Math.sin(t * Math.PI * 2);
-  const ty = (1 - enter) * height * 0.3 + 7 * Math.sin(f / 22) + exit * height * 0.25;
-  const sc = (0.8 + 0.2 * enter) * (1 - 0.1 * exit);
+  // the phone does not turn or bob: it rises in, stays put, and sinks out
+  const ry = 0, rx = 0;
+  const ty = (1 - enter) * height * 0.3 + exit * height * 0.25;
+  const sc = (0.85 + 0.15 * enter) * (1 - 0.1 * exit);
   const op = Math.min(1, enter * 1.6) * (1 - exit);
   const layers = Array.from({ length: 9 }, (_, i) => -9 + i * 2);
-  const glare = 112 + ry * 0.6;
+  const glare = 112;
   return (
     <AbsoluteFill style={{ opacity: op }}>
       <div style={{ position: 'absolute', left: cx - PW * 0.62 * S, top: cy + PH * 0.5 * S - 10, width: PW * 1.24 * S, height: 80 * S, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(0,0,0,0.6), rgba(0,0,0,0) 70%)', filter: 'blur(16px)', opacity: enter }} />

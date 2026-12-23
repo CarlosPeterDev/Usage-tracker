@@ -100,6 +100,8 @@ jobs:
       TAG: ad-video-v1
       V_FILE: data-usage-tracker-ad-vertical.mp4
       L_FILE: data-usage-tracker-ad-landscape.mp4
+      VA_FILE: data-usage-tracker-ad-vertical-arabic.mp4
+      LA_FILE: data-usage-tracker-ad-landscape-arabic.mp4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -130,9 +132,15 @@ jobs:
         run: npx remotion render src/index.ts AdVertical "out/$V_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
       - name: Render landscape (16:9, 1920x1080)
         run: npx remotion render src/index.ts AdLandscape "out/$L_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
+      - name: Render vertical (Arabic voice-over)
+        working-directory: ad-video
+        run: npx remotion render src/index.ts AdVerticalAr "out/$VA_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
+      - name: Render landscape (Arabic voice-over)
+        working-directory: ad-video
+        run: npx remotion render src/index.ts AdLandscapeAr "out/$LA_FILE" --codec=h264 --pixel-format=yuv420p --crf=18 --audio-codec=aac --audio-bitrate=192k --concurrency=$(nproc) --timeout=240000
       - name: Normalise to limited-range yuv420p (maximum player compatibility)
         run: |
-          for f in "$V_FILE" "$L_FILE"; do
+          for f in "$V_FILE" "$L_FILE" "$VA_FILE" "$LA_FILE"; do
             pf=$(ffprobe -v error -select_streams v:0 -show_entries stream=pix_fmt -of csv=p=0 "out/$f")
             echo "$f pix_fmt=$pf"
             if [ "$pf" != "yuv420p" ]; then
@@ -147,6 +155,7 @@ jobs:
         run: |
           node scripts/validate-video.mjs vertical "out/$V_FILE" out/qa-frames
           node scripts/validate-video.mjs landscape "out/$L_FILE" out/qa-frames
+          node scripts/validate-video.mjs vertical "out/$VA_FILE" out/qa-frames-ar
       - name: Build QA contact sheets
         if: always()
         run: |
@@ -170,10 +179,10 @@ jobs:
         run: |
           NOTES="Data Usage Tracker advertisement (30 s, 30 fps, H.264 + AAC), vertical 1080x1920 and landscape 1920x1080. Screenshots are captured from the real app on an Android emulator; see ad-video/README.md. Built from commit ${GITHUB_SHA} by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}."
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "out/$V_FILE" "out/$L_FILE" --clobber
+            gh release upload "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" --clobber
             gh release edit "$TAG" --prerelease --notes "$NOTES"
           else
-            gh release create "$TAG" "out/$V_FILE" "out/$L_FILE" --title "Data Usage Tracker ad video" --prerelease --target "$GITHUB_SHA" --notes "$NOTES"
+            gh release create "$TAG" "out/$V_FILE" "out/$L_FILE" "out/$VA_FILE" "out/$LA_FILE" --title "Data Usage Tracker ad video" --prerelease --target "$GITHUB_SHA" --notes "$NOTES"
           fi
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | .name + " " + (.size|tostring))'
       - name: Keep the QA frames on the ad-video-qa branch (so they can be browsed on GitHub)

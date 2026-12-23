@@ -1,0 +1,334 @@
+{
+  "project": "Data Usage Tracker — 30s App Ad Soundtrack",
+  "format": "WAV, 48 kHz, stereo, 24-bit PCM",
+  "music_specs": {
+    "bpm": 120,
+    "key": "A minor resolving to C major (26.5-30.0s)",
+    "duration_s": 30.0,
+    "target_lufs": -16.0,
+    "target_true_peak_dbtp": -1.5,
+    "stems_note": "Native multitrack stems (drums/bass/pads/melodic) are not exported separately by the music generator; included music_full.wav and mid-scooped music_instrumental_bed.wav."
+  },
+  "vo_en": [
+    {
+      "source": "vo_01.wav",
+      "duration_s": 1.48,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_01.wav",
+      "text": "Where did your data go?",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_02_fast.wav",
+      "duration_s": 3.155,
+      "max_duration_s": 3.2,
+      "tempo_adjustment": 1.094,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_02.wav",
+      "text": "Meet Data Usage Tracker. See where every megabyte goes.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_03_fast.wav",
+      "duration_s": 2.486,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_03.wav",
+      "text": "Wi-Fi and mobile data, side by side.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_04_fast.wav",
+      "duration_s": 2.406,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_04.wav",
+      "text": "Day, week, month. Just tap any bar.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_05.wav",
+      "duration_s": 1.277,
+      "max_duration_s": 2.4,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_05.wav",
+      "text": "Every app, ranked.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_06_fast.wav",
+      "duration_s": 2.542,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.091,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_06.wav",
+      "text": "Reports, CSV export, and plan alerts.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_07_fast.wav",
+      "duration_s": 2.733,
+      "max_duration_s": 2.8,
+      "tempo_adjustment": 1.197,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_07.wav",
+      "text": "Light or dark. English or Arabic. Widgets on your home screen.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_08_fast.wav",
+      "duration_s": 2.949,
+      "max_duration_s": 3.0,
+      "tempo_adjustment": 1.126,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_08.wav",
+      "text": "Private by design. Your history stays on your device.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_09.wav",
+      "duration_s": 2.694,
+      "max_duration_s": 2.8,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_en/vo_09.wav",
+      "text": "Data Usage Tracker. Download for Android.",
+      "language": "en-US",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    }
+  ],
+  "vo_ar": [
+    {
+      "source": "vo_01_ar.wav",
+      "duration_s": 1.27,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_01_ar.wav",
+      "text": "باقتك راحت فين؟",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_02_ar.wav",
+      "duration_s": 3.14,
+      "max_duration_s": 3.2,
+      "tempo_adjustment": 1.11,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_02_ar.wav",
+      "text": "أهلاً بـ Data Usage Tracker. شوف كل ميجا بتروح فين.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_03_ar.wav",
+      "duration_s": 2.06,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_03_ar.wav",
+      "text": "الواي فاي والباقة، جنب بعض.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_04_ar.wav",
+      "duration_s": 2.531,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.111,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_04_ar.wav",
+      "text": "يوم، أسبوع، شهر. دوس على أي عمود.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_05_ar.wav",
+      "duration_s": 1.28,
+      "max_duration_s": 2.4,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_05_ar.wav",
+      "text": "كل تطبيق بترتيبه.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_06_ar.wav",
+      "duration_s": 2.553,
+      "max_duration_s": 2.6,
+      "tempo_adjustment": 1.102,
+      "pauses_tightened": false,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_06_ar.wav",
+      "text": "تقارير، ملف CSV، وتنبيهات للباقة.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_07_ar.wav",
+      "duration_s": 2.745,
+      "max_duration_s": 2.8,
+      "tempo_adjustment": 1.159,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_07_ar.wav",
+      "text": "فاتح أو غامق. عربي أو إنجليزي. ويدجتس على الشاشة.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_08_ar.wav",
+      "duration_s": 2.954,
+      "max_duration_s": 3.0,
+      "tempo_adjustment": 1.121,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_08_ar.wav",
+      "text": "خصوصيتك مضمونة. بياناتك بتفضل على جهازك.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    },
+    {
+      "source": "vo_09_ar.wav",
+      "duration_s": 2.659,
+      "max_duration_s": 2.8,
+      "tempo_adjustment": 1.0,
+      "pauses_tightened": true,
+      "peak_dbfs": -1.5,
+      "file": "vo_ar/vo_09_ar.wav",
+      "text": "Data Usage Tracker. نزّله على أندرويد.",
+      "language": "ar-EG",
+      "voice": "Zephyr",
+      "tool": "Google TTS (generate_speech) + ffmpeg/Python mastering (48kHz 24-bit stereo)"
+    }
+  ],
+  "music": [
+    {
+      "file": "music/music_full.wav",
+      "duration_s": 30.0,
+      "bpm": 120,
+      "key": "A minor -> C major",
+      "integrated_lufs": -16.0,
+      "true_peak_dbtp": -2.85,
+      "description": "Full 30.0s instrumental track arranged to video timeline with gentle VO mid-range pocket",
+      "tool": "Google Lyria music generation (measured_growth.mp4) + Python/ffmpeg timeline arrangement & mastering"
+    },
+    {
+      "file": "music/music_instrumental_bed.wav",
+      "duration_s": 30.0,
+      "bpm": 120,
+      "key": "A minor -> C major",
+      "integrated_lufs": -18.04,
+      "true_peak_dbtp": -5.54,
+      "description": "Same 30.0s track with deeper 300Hz-3.5kHz mid-range scoop for voice-over clarity",
+      "tool": "Google Lyria music generation (measured_growth.mp4) + Python/ffmpeg timeline arrangement & mastering"
+    }
+  ],
+  "sfx": [
+    {
+      "file": "sfx/sfx_whoosh_soft.wav",
+      "duration_s": 0.5,
+      "description": "Soft airy transition whoosh",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_swish_long.wav",
+      "duration_s": 0.8,
+      "description": "Long silky swish transition",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_riser_short.wav",
+      "duration_s": 1.4,
+      "description": "Short tension-building electronic riser",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_drain_down.wav",
+      "duration_s": 2.4,
+      "description": "Falling synth sweep representing data plan draining",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_impact_soft.wav",
+      "duration_s": 2.0,
+      "description": "Soft cinematic low impact with smooth 2s tail",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_ui_tick.wav",
+      "duration_s": 0.1,
+      "description": "Crisp minimal UI tick",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_ui_pop.wav",
+      "duration_s": 0.15,
+      "description": "Clean modern UI pop",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_ui_blip.wav",
+      "duration_s": 0.1,
+      "description": "High glassy digital UI blip",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_chime_success.wav",
+      "duration_s": 1.5,
+      "description": "Glassy two-note success chime",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    },
+    {
+      "file": "sfx/sfx_logo_sting.wav",
+      "duration_s": 2.5,
+      "description": "Rising glassy sparkle logo sting resolving in C major",
+      "tool": "Python/NumPy/SciPy DSP synthesis (48kHz 24-bit stereo)"
+    }
+  ]
+}

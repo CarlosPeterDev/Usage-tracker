@@ -8,7 +8,7 @@ import { Brand, Features, Hook, Privacy, Reveal } from './Scenes';
 import { T } from './scenes';
 import { clamp } from './theme';
 
-export const Ad: React.FC = () => {
+export const Ad: React.FC<{ lang?: 'en' | 'ar' }> = ({ lang = 'en' }) => {
   const f = useCurrentFrame();
   const warm = interpolate(f, [60, 96, 112], [1, 1, 0], clamp);
   return (
@@ -20,7 +20,7 @@ export const Ad: React.FC = () => {
       <Features />
       <Privacy />
       <Brand />
-      <AudioTrack />
+      <AudioTrack lang={lang} />
     </AbsoluteFill>
   );
 };

@@ -1,14 +1,14 @@
-// Prepares public/ (generated, git-ignored): screenshots, widget previews, fonts, synthesised audio.
+// Prepares public/ (generated, git-ignored): screenshots, widget previews, fonts, and the mixed soundtracks (see mix-audio.mjs).
 //   Screenshots come from the capture job (SHOTS_DIR, default ./shots-input or ../out/shots). Optional screens that were not captured fall back to a similar one.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { synthAll } from './synth-audio.mjs';
+import { execFileSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pub = path.resolve(here, '../public');
 const repo = path.resolve(here, '../..');
-for (const d of ['shots', 'sfx', 'fonts', 'widgets']) fs.mkdirSync(path.join(pub, d), { recursive: true });
+for (const d of ['shots', 'audio', 'fonts', 'widgets']) fs.mkdirSync(path.join(pub, d), { recursive: true });
 
 const candidates = [process.env.SHOTS_DIR, path.resolve(here, '../shots-input'), path.join(repo, 'out/shots')].filter(Boolean);
 const shotsDir = candidates.find((d) => fs.existsSync(path.join(d, '01-dashboard.png')));
@@ -46,5 +46,5 @@ for (const [pkg, files] of [
     fs.copyFileSync(path.join(fontRoot, pkg, 'files', file), path.join(pub, 'fonts', file));
   }
 }
-synthAll(path.join(pub, 'sfx'));
+execFileSync('node', [path.join(here, 'mix-audio.mjs')], { stdio: 'inherit' });
 console.log('assets ready in', pub);
